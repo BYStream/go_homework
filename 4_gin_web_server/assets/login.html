@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            color: #1a73e8;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #5f6368;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #dadce0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+        }
+
+        .password-group {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #5f6368;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background-color: #1557b0;
+        }
+
+        .error-message {
+            color: #d93025;
+            font-size: 0.875rem;
+            margin-top: 0.3rem;
+            height: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Welcome to My Blog</h1>
+        <form id="loginForm" >
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+                <div class="error-message" id="usernameError"></div>
+            </div>
+
+            <div class="form-group password-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+                <span class="toggle-password" id="togglePassword">👁️</span>
+                <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <button id="LoginButton">Login</button>
+            <button id="RegisterButton">Register</button>
+        </form>
+    </div>
+
+    <script>
+        // 密码显示/隐藏切换
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            togglePassword.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+        });
+    </script>
+    <script>
+        // 绑定注册按钮
+        // 获取表单元素
+        const form = document.getElementById('loginForm');
+        const LoginButton = document.getElementById('LoginButton');
+        const RegisterButton = document.getElementById('RegisterButton');
+
+        LoginButton.addEventListener('click',async (e) => {
+            e.preventDefault(); // 阻止表单默认提交行为
+            // 1. 收集表单数据
+            const formData = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value.trim(),
+                // 可根据需要添加更多字段（如email、phone等）
+            };
+            
+            try {
+                // 3. 以JSON格式提交到API
+                const response = await fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json', // 声明请求体为JSON格式
+                    // 若需要认证，可添加Authorization头
+                    // 'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(formData) // 将表单数据转换为JSON字符串
+                });
+
+                // 4. 处理响应
+                const result = await response.json();
+  const text = await response.text(); // 先以文本形式获取响应
+  console.log('原始响应内容:', text); // 打印出来排查
+
+                if (!response.ok) {
+                // 后端返回错误状态码（如400、401）
+                throw new Error(result.error || '提交失败，请重试');
+                }
+
+                // 提交成功后的处理（如显示成功消息、跳转页面）
+                alert('提交成功: ' + JSON.stringify(result));
+                // 例如：window.location.href = '/success';
+
+            } catch (err) {
+                // 捕获网络错误或后端返回的错误
+                alert('错误: ' + err.message);
+                console.error('提交失败:', err);
+            }
+        });
+    </script>
+</body>
+</html>
